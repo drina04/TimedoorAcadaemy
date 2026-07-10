@@ -44,16 +44,9 @@ const LoginPage = () => {
     else setError(result.error || t('loginErrorFailed'));
   };
 
-  const quickFill = (nextRole) => {
+  const selectRole = (nextRole) => {
     setRole(nextRole);
-    if (nextRole === 'admin') {
-      setEmail('admin_sukomanunggal');
-      setPassword('ADM-20251020-017');
-      return;
-    }
-
-    setEmail('TCR20251022314');
-    setPassword('TCR20251022314');
+    setError('');
   };
 
   return (
@@ -119,7 +112,7 @@ const LoginPage = () => {
               <button
                 key={item}
                 type="button"
-                onClick={() => quickFill(item)}
+                onClick={() => selectRole(item)}
                 style={{
                   padding: '10px 12px',
                   borderRadius: '999px',
@@ -145,7 +138,7 @@ const LoginPage = () => {
 
           <div className="form-group">
             <label className="form-label">{t('email')}</label>
-            <input className="form-input" type="text" value={email} onChange={event => setEmail(event.target.value)} placeholder="TCR20251022314" />
+            <input className="form-input" type="text" value={email} onChange={event => setEmail(event.target.value)} placeholder="Username" />
           </div>
 
           <div className="form-group" style={{ position: 'relative' }}>

@@ -1,8 +1,13 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { authAPI, isApiConfigured, normalizeUser } from '../utils/api';
 import { MOCK_USERS } from '../utils/mockData';
 
 const AuthContext = createContext(null);
+
+const clearStoredAuth = () => {
+  sessionStorage.removeItem('timedoor_user');
+  sessionStorage.removeItem('timedoor_token');
+};
 
 const findMockUser = (email, password) => {
   const allUsers = [...MOCK_USERS.admin, ...MOCK_USERS.teachers];
@@ -11,15 +16,15 @@ const findMockUser = (email, password) => {
 
 const setSessionUser = (userData, setUser) => {
   setUser(userData);
-  sessionStorage.setItem('timedoor_user', JSON.stringify(userData));
 };
 
-// Provider auth menyimpan user login di state dan sessionStorage.
+// Provider auth hanya menyimpan user di memory setelah login manual.
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    const saved = sessionStorage.getItem('timedoor_user');
-    return saved ? normalizeUser(JSON.parse(saved)) : null;
-  });
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    clearStoredAuth();
+  }, []);
 
   // Login mendukung dua mode: mockData untuk demo lokal dan API backend bila REACT_APP_API_URL diisi.
   const login = async (email, password) => {
@@ -29,7 +34,6 @@ export const AuthProvider = ({ children }) => {
       try {
         const data = await authAPI.login(email, password);
         sessionStorage.setItem('timedoor_token', data.token);
-        sessionStorage.setItem('timedoor_user', JSON.stringify(data.user));
         setUser(data.user);
         return { success: true };
       } catch (error) {
@@ -57,8 +61,7 @@ export const AuthProvider = ({ children }) => {
   // Logout membersihkan state user dan token yang tersimpan di browser.
   const logout = () => {
     setUser(null);
-    sessionStorage.removeItem('timedoor_user');
-    sessionStorage.removeItem('timedoor_token');
+    clearStoredAuth();
   };
 
   return (
