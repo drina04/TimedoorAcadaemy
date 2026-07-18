@@ -48,6 +48,7 @@ const Dashboard = () => {
   const [students, setStudents] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [error, setError] = useState('');
+  const [trackingMode, setTrackingMode] = useState('track');
 
   useEffect(() => {
     let mounted = true;
@@ -95,19 +96,25 @@ const Dashboard = () => {
     [otherTrack]: '#797C6C',
   };
 
-  const trackGroups = {};
-  students.forEach(student => {
-    const level = LEVELS.find(item => item.value === student.level);
-    const track = level?.track || otherTrack;
-    trackGroups[track] = (trackGroups[track] || 0) + 1;
-  });
+  const inferTrack = value => {
+    const level = LEVELS.find(item => item.value === value);
+    if (level?.track) return level.track;
+
+    const normalized = String(value || '').toUpperCase();
+    if (/AI|DATA SCIENCE|MACHINE LEARNING|COMPUTER VISION/.test(normalized)) return 'AI Engineer';
+    if (/WEB DEV|ANDROID|\bJS\b|JAVASCRIPT/.test(normalized)) return 'Software Engineer';
+    if (/PYTHON/.test(normalized)) return 'Python Developer';
+    if (/CODING XPLORER|GAME DEV|ROBLOX|APP DEV/.test(normalized)) return 'Code Adventure';
+    if (/3D|VIRTUAL WORLD|WEB DESIGNER|LITTLE PROGRAMMER/.test(normalized)) return 'Junior Coder';
+    return otherTrack;
+  };
 
   const materialGroups = {};
   students.forEach(student => {
-    const level = LEVELS.find(item => item.value === student.level);
     const label = levelLabel(student.level);
     if (!materialGroups[label]) {
-      materialGroups[label] = { count: 0, track: level?.track || otherTrack, color: trackColors[level?.track] || palette.green };
+      const track = inferTrack(student.level);
+      materialGroups[label] = { count: 0, track, color: trackColors[track] || palette.green };
     }
     materialGroups[label].count += 1;
   });
@@ -117,6 +124,96 @@ const Dashboard = () => {
     .sort((a, b) => b.count - a.count);
   const maxMaterialCount = Math.max(1, ...materialStats.map(item => item.count));
   const ptmPercent = students.length > 0 ? Math.round((ptmDone / students.length) * 100) : 0;
+
+  const distributionColors = [palette.blue, palette.green, palette.mint, palette.yellow, palette.red, '#7C5A91', '#B05E75'];
+  const buildDistribution = (getLabel, colorMap = {}) => {
+    const groups = {};
+    students.forEach(student => {
+      const label = getLabel(student) || t('notSpecified');
+      groups[label] = (groups[label] || 0) + 1;
+    });
+    return Object.entries(groups)
+      .map(([label, count], index) => ({
+        label,
+        count,
+        share: students.length ? count / students.length : 0,
+        color: colorMap[label] || trackColors[label] || distributionColors[index % distributionColors.length],
+      }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  };
+
+  const reportActivityLabel = student => {
+    const dates = (student.progressNotes || [])
+      .map(note => new Date(note.date).getTime())
+      .filter(Number.isFinite);
+    if (!dates.length) return t('trackingNoReport');
+    const ageDays = Math.max(0, Math.floor((Date.now() - Math.max(...dates)) / 86400000));
+    if (ageDays <= 30) return t('trackingRecentReport');
+    if (ageDays <= 60) return t('trackingFollowUpReport');
+    return t('trackingOverdueReport');
+  };
+
+  const trackingModes = [
+    {
+      key: 'track',
+      label: t('trackByProgram'),
+      icon: 'route',
+      items: buildDistribution(student => inferTrack(student.level)),
+    },
+    {
+      key: 'category',
+      label: t('trackByCategory'),
+      icon: 'category',
+      items: buildDistribution(
+        student => student.category || t('notSpecified'),
+        { KIDS: palette.green, JUNIOR: palette.blue, TEENS: palette.red }
+      ),
+    },
+    {
+      key: 'status',
+      label: t('trackByStatus'),
+      icon: 'task_alt',
+      items: buildDistribution(
+        student => {
+          if (student.status === 'active') return t('active');
+          if (student.status === 'inactive') return t('inactive');
+          return t('notSpecified');
+        },
+        { [t('active')]: palette.green, [t('inactive')]: palette.red }
+      ),
+    },
+    {
+      key: 'language',
+      label: t('trackByLanguage'),
+      icon: 'translate',
+      items: buildDistribution(
+        student => {
+          if (student.language === 'EN') return t('englishLanguage');
+          if (student.language === 'ID') return t('indonesianLanguage');
+          return t('notSpecified');
+        },
+        { [t('indonesianLanguage')]: palette.blue, [t('englishLanguage')]: palette.yellow }
+      ),
+    },
+    ...(user?.role === 'admin' ? [{
+      key: 'teacher',
+      label: t('trackByTeacher'),
+      icon: 'school',
+      items: buildDistribution(student => student.teacherName),
+    }] : []),
+    {
+      key: 'report',
+      label: t('trackByReport'),
+      icon: 'history',
+      items: buildDistribution(reportActivityLabel, {
+        [t('trackingRecentReport')]: palette.green,
+        [t('trackingFollowUpReport')]: palette.yellow,
+        [t('trackingOverdueReport')]: palette.red,
+        [t('trackingNoReport')]: '#797C6C',
+      }),
+    },
+  ];
+  const activeTracking = trackingModes.find(mode => mode.key === trackingMode) || trackingModes[0];
 
   return (
     <div>
@@ -151,20 +248,57 @@ const Dashboard = () => {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px', marginBottom: '22px' }}>
-        <Panel title={t('trackDistribution')} icon="bar_chart">
-          {Object.entries(trackGroups).length === 0 ? (
+        <Panel title={t('trackDistribution')} subtitle={t('trackingOverviewDesc')} icon="bar_chart">
+          <div role="tablist" aria-label={t('trackDistribution')} style={{ display: 'flex', flexWrap: 'wrap', gap: '7px', marginBottom: '18px' }}>
+            {trackingModes.map(mode => {
+              const selected = activeTracking.key === mode.key;
+              return (
+                <button
+                  key={mode.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setTrackingMode(mode.key)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '7px 10px',
+                    borderRadius: '999px',
+                    border: selected ? '1px solid var(--accent)' : '1px solid var(--border)',
+                    background: selected ? 'var(--badge-bg)' : 'var(--bg-secondary)',
+                    color: selected ? 'var(--accent)' : 'var(--text-muted)',
+                    fontSize: '0.72rem',
+                    fontWeight: 900,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>{mode.icon}</span>
+                  {mode.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeTracking.items.length === 0 ? (
             <div style={{ color: 'var(--text-muted)', fontSize: '0.86rem', padding: '16px 0' }}>{t('noMaterialData')}</div>
-          ) : Object.entries(trackGroups).map(([track, count]) => (
-            <div key={track} style={{ marginBottom: '14px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 800, marginBottom: '6px', gap: '12px' }}>
-                <span style={{ color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{track}</span>
-                <span style={{ color: trackColors[track] || palette.green, whiteSpace: 'nowrap' }}>{t('studentsCount', { count })}</span>
-              </div>
-              <div style={{ background: 'var(--bg-secondary)', borderRadius: '999px', height: '9px', overflow: 'hidden' }}>
-                <div style={{ width: `${students.length ? (count / students.length) * 100 : 0}%`, height: '100%', background: trackColors[track] || palette.green, borderRadius: '999px', transition: 'width 0.8s ease' }} />
-              </div>
+          ) : (
+            <div style={{ maxHeight: '238px', overflowY: 'auto', paddingRight: '5px' }}>
+              {activeTracking.items.map(item => (
+                <div key={item.label} style={{ marginBottom: '14px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 800, marginBottom: '6px', gap: '12px' }}>
+                    <span title={item.label} style={{ color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span>
+                    <span style={{ color: item.color, whiteSpace: 'nowrap' }}>
+                      {t('trackingCountWithPercent', { count: item.count, percent: Math.round(item.share * 100) })}
+                    </span>
+                  </div>
+                  <div style={{ background: 'var(--bg-secondary)', borderRadius: '999px', height: '9px', overflow: 'hidden' }}>
+                    <div style={{ width: (item.share * 100) + '%', height: '100%', minWidth: item.count ? '6px' : 0, background: item.color, borderRadius: '999px', transition: 'width 0.8s ease' }} />
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </Panel>
 
         <Panel title={t('ptmProgress')} icon="donut_small">
