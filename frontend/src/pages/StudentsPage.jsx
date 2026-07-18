@@ -383,9 +383,9 @@ const StudentsPage = () => {
         )}
       </div>
 
-      <div className="card" style={{ overflow: 'hidden' }}>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      <div className="card students-table-card">
+        <div className="students-table-scroll">
+          <table className="students-table">
             <thead>
               <tr style={{ background: 'var(--bg-secondary)' }}>
                 {tableHeaders.map(header => (
