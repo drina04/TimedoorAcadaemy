@@ -80,8 +80,18 @@ const initDb = async () => {
     );
   `);
 
+  await query('ALTER TABLE students ADD COLUMN IF NOT EXISTS source_key TEXT;');
+  await query('ALTER TABLE progress_notes ADD COLUMN IF NOT EXISTS day TEXT;');
+  await query('ALTER TABLE progress_notes ADD COLUMN IF NOT EXISTS lesson_number TEXT;');
+  await query('ALTER TABLE progress_notes ADD COLUMN IF NOT EXISTS program_level TEXT;');
+  await query('ALTER TABLE progress_notes ADD COLUMN IF NOT EXISTS schedule TEXT;');
+  await query('ALTER TABLE progress_notes ADD COLUMN IF NOT EXISTS source_row INTEGER;');
+  await query('ALTER TABLE progress_notes ADD COLUMN IF NOT EXISTS source_key TEXT;');
+
   await query('CREATE INDEX IF NOT EXISTS idx_students_teacher_id ON students(teacher_id);');
   await query('CREATE INDEX IF NOT EXISTS idx_progress_notes_student_id ON progress_notes(student_id);');
+  await query('CREATE UNIQUE INDEX IF NOT EXISTS idx_students_source_key ON students(source_key);');
+  await query('CREATE UNIQUE INDEX IF NOT EXISTS idx_progress_notes_source_key ON progress_notes(source_key);');
 };
 
 const closeDb = () => pool.end();

@@ -47,6 +47,11 @@ const mapProgressNote = row => ({
   date: row.date,
   note: row.note,
   teacherId: row.teacher_id,
+  day: row.day,
+  lessonNumber: row.lesson_number,
+  programLevel: row.program_level,
+  schedule: row.schedule,
+  sourceRow: row.source_row,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
