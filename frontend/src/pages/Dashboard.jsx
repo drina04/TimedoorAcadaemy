@@ -352,31 +352,6 @@ const Dashboard = () => {
         )}
       </Panel>
 
-      {user?.role === 'admin' && <div style={{ height: '22px' }} />}
-
-      {user?.role === 'admin' && (
-        <Panel title={t('studentList')} icon="format_list_bulleted">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-          {students.slice(0, 6).map(student => {
-            const initials = (student.nickname || student.name || '?').charAt(0);
-            return (
-              <div key={student.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '11px', borderRadius: '16px', background: 'var(--bg-secondary)', border: '1px solid var(--border)' }}>
-                <div style={{ width: '38px', height: '38px', borderRadius: '13px', background: 'linear-gradient(135deg,#036F00,#3EE72D)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 900, fontSize: '1rem', flexShrink: 0 }}>
-                  {initials}
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 900, fontSize: '0.88rem', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{student.name}</div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>{student.teacherName || '-'} - {levelLabel(student.level)}</div>
-                </div>
-                <span className={student.status === 'active' ? 'badge badge-green' : 'badge badge-pink'} style={{ flexShrink: 0 }}>
-                  {student.status === 'active' ? t('active') : t('inactive')}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        </Panel>
-      )}
     </div>
   );
 };
