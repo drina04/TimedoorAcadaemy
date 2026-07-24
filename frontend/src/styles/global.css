@@ -254,6 +254,48 @@ a:active {
   box-shadow: 0 0 0 3px rgba(3, 111, 0, 0.12);
 }
 
+.login-password-input {
+  width: 100%;
+  padding-right: 52px;
+}
+
+.login-password-input::-ms-reveal,
+.login-password-input::-ms-clear {
+  display: none;
+}
+
+.password-visibility-toggle {
+  position: absolute;
+  bottom: 6px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-visibility-toggle:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.password-visibility-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.password-visibility-toggle .material-symbols-outlined {
+  font-size: 20px;
+  line-height: 1;
+}
+
 .form-select {
   cursor: pointer;
 }
