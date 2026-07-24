@@ -464,6 +464,72 @@ tbody td {
   min-width: 1280px;
 }
 
+.students-table th:nth-child(3) {
+  min-width: 230px;
+}
+
+.students-table th:nth-child(4) {
+  min-width: 145px;
+}
+
+.student-lms-cell {
+  width: 230px;
+  min-width: 230px;
+  max-width: 230px;
+  padding: 10px 14px;
+}
+
+.student-lms-username {
+  display: block;
+  width: 100%;
+  max-width: 202px;
+  padding: 6px 10px;
+  overflow: hidden;
+  border: 1px solid rgba(3, 111, 0, 0.14);
+  border-radius: 9px;
+  background: var(--badge-bg);
+  color: var(--accent);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-category-cell {
+  min-width: 145px;
+  padding: 10px 14px;
+}
+
+.student-category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 29px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.student-category-age {
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+[data-theme="dark"] .student-category-age {
+  background: rgba(255, 255, 255, 0.1);
+}
+
 .shape-blob {
   position: absolute;
   border-radius: 50%;

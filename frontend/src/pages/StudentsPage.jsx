@@ -35,10 +35,15 @@ const CatBadge = ({ category }) => {
     TEENS: t('teens'),
   };
   const color = colors[category] || '#999';
+  const label = labels[category] || category;
+  const labelParts = label.match(/^(.+?)\s*\((.+)\)$/);
+  const categoryName = labelParts?.[1] || label;
+  const ageRange = labelParts?.[2]?.replace(/(\d)-(\d)/g, '$1\u2013$2');
 
   return (
-    <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: '99px', fontSize: '0.68rem', fontWeight: 700, background: `${color}15`, color }}>
-      {labels[category] || category}
+    <span className="student-category-badge" style={{ background: `${color}15`, borderColor: `${color}35`, color }}>
+      <span>{categoryName}</span>
+      {ageRange && <span className="student-category-age">{ageRange}</span>}
     </span>
   );
 };
@@ -419,12 +424,12 @@ const StudentsPage = () => {
                       </div>
                     </div>
                   </td>
-                  <td style={{ padding: '10px 14px' }}>
-                    <code style={{ fontSize: '0.78rem', background: 'var(--badge-bg)', padding: '3px 7px', borderRadius: '6px', color: 'var(--accent)', fontWeight: 700 }}>
+                  <td className="student-lms-cell">
+                    <code className="student-lms-username" title={student.lmsUsername}>
                       {student.lmsUsername}
                     </code>
                   </td>
-                  <td style={{ padding: '10px 14px' }}><CatBadge category={student.category} /></td>
+                  <td className="student-category-cell"><CatBadge category={student.category} /></td>
                   <td style={{ padding: '10px 14px' }}><LevelBadge levelValue={student.level} /></td>
                   <td style={{ padding: '10px 14px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
                     {student.language === 'ID' ? 'ID' : 'EN'}
