@@ -143,9 +143,9 @@ const LoginPage = () => {
 
           <div className="form-group" style={{ position: 'relative' }}>
             <label className="form-label">{t('password')}</label>
-            <input className="form-input" type={showPass ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={t('password')} style={{ paddingRight: '46px' }} />
-            <button type="button" onClick={() => setShowPass(current => !current)} aria-label={t('togglePasswordVisibility')} style={{ position: 'absolute', right: '10px', bottom: '8px', width: '32px', height: '32px', borderRadius: '50%', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
-              <span className="material-symbols-outlined" style={{ fontSize: '19px' }}>{showPass ? 'visibility_off' : 'visibility'}</span>
+            <input className="form-input login-password-input" type={showPass ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={t('password')} />
+            <button className="password-visibility-toggle" type="button" onClick={() => setShowPass(current => !current)} aria-label={t('togglePasswordVisibility')} aria-pressed={showPass}>
+              <span className="material-symbols-outlined">{showPass ? 'visibility_off' : 'visibility'}</span>
             </button>
           </div>
 
