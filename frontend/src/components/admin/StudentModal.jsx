@@ -18,6 +18,7 @@ const StudentModal = ({ student, onClose, onSave, currentUser, teachers = MOCK_U
     projectType: '', projectTitle: '', projectLink: '',
     ptmDone: false, ptmSchedule: '', status: 'active',
   });
+  const studentIsActive = form.status === 'active';
 
   const toInputDate = (value) => {
     if (!value) return '';
@@ -74,9 +75,22 @@ const StudentModal = ({ student, onClose, onSave, currentUser, teachers = MOCK_U
     <div className="modal-overlay" onClick={event => event.target === event.currentTarget && onClose()}>
       <div className="modal" style={{ maxWidth: '680px' }}>
         <div className="modal-header">
-          <h2 style={{ fontWeight: 900, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
-            {isEdit ? '\u270F\uFE0F' : '\u2795'} {isEdit ? t('editStudent') : t('addStudent')}
-          </h2>
+          <div>
+            <h2 style={{ fontWeight: 900, fontSize: '1.1rem', color: 'var(--text-primary)', margin: 0 }}>
+              {isEdit ? '\u270F\uFE0F' : '\u2795'} {isEdit ? t('editStudent') : t('addStudent')}
+            </h2>
+            {isEdit && (
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: '5px', marginTop: '7px',
+                padding: '5px 9px', borderRadius: '999px', fontSize: '0.72rem', fontWeight: 900,
+                background: studentIsActive ? 'rgba(3,111,0,0.12)' : 'rgba(121,124,108,0.15)',
+                color: studentIsActive ? '#036F00' : 'var(--text-muted)',
+              }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>{studentIsActive ? 'check_circle' : 'pause_circle'}</span>
+                {t('status')}: {studentIsActive ? t('active') : t('inactive')}
+              </span>
+            )}
+          </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: '1.3rem', cursor: 'pointer', color: 'var(--text-muted)' }}>&times;</button>
         </div>
 
@@ -95,12 +109,26 @@ const StudentModal = ({ student, onClose, onSave, currentUser, teachers = MOCK_U
                 <label style={labelStyle}>{t('lmsUsername')} *</label>
                 <input style={inputStyle} value={form.lmsUsername} onChange={event => set('lmsUsername', event.target.value)} placeholder="2024XXXXXXX" />
               </div>
-              <div>
+              <div style={{
+                padding: '10px', borderRadius: '12px',
+                border: `1px solid ${studentIsActive ? 'rgba(3,111,0,0.24)' : 'rgba(121,124,108,0.3)'}`,
+                background: studentIsActive ? 'rgba(3,111,0,0.05)' : 'rgba(121,124,108,0.08)',
+              }}>
                 <label style={labelStyle}>{t('status')}</label>
-                <select style={inputStyle} value={form.status} onChange={event => set('status', event.target.value)}>
+                <select
+                  style={{ ...inputStyle, background: 'var(--bg-card)', fontWeight: 800 }}
+                  value={form.status}
+                  onChange={event => set('status', event.target.value)}
+                >
                   <option value="active">{t('active')}</option>
                   <option value="inactive">{t('inactive')}</option>
                 </select>
+                <div style={{ marginTop: '7px', color: 'var(--text-muted)', fontSize: '0.68rem', lineHeight: 1.45 }}>
+                  <strong style={{ color: studentIsActive ? '#036F00' : 'var(--text-secondary)' }}>
+                    {studentIsActive ? t('studentStatusActiveSummary') : t('studentStatusInactiveSummary')}
+                  </strong>{' '}
+                  {t('studentStatusDashboardHint')}
+                </div>
               </div>
             </Grid>
           </Section>
