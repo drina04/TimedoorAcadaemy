@@ -412,7 +412,7 @@ const StudentsPage = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <div style={{
                         width: '32px', height: '32px', borderRadius: '8px', flexShrink: 0,
-                        background: student.status === 'active' ? 'linear-gradient(135deg, #036F00, #3EE72D)' : 'linear-gradient(135deg, #797C6C, #B0B4A2)',
+                        background: 'linear-gradient(135deg, #036F00, #3EE72D)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         color: 'white', fontWeight: 800, fontSize: '0.85rem',
                       }}>{(student.nickname || student.name).charAt(0)}</div>
