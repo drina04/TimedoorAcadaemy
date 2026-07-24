@@ -104,6 +104,9 @@ const resources = {
       no: 'No',
       active: 'Active',
       inactive: 'Inactive',
+      studentStatusActiveSummary: 'Counted as an active student.',
+      studentStatusInactiveSummary: 'Not counted as an active student.',
+      studentStatusDashboardHint: 'This status determines the Active Students total on the dashboard.',
       // Levels
       levels: {
         '3D_ANIMATOR': '3D Animator',
@@ -508,6 +511,9 @@ const resources = {
       no: 'Tidak',
       active: 'Aktif',
       inactive: 'Tidak Aktif',
+      studentStatusActiveSummary: 'Dihitung sebagai siswa aktif.',
+      studentStatusInactiveSummary: 'Tidak dihitung sebagai siswa aktif.',
+      studentStatusDashboardHint: 'Status ini menentukan jumlah Siswa Aktif di dashboard.',
       levels: {
         '3D_ANIMATOR': '3D Animator',
         'WEBSITE_DESIGNER': 'Website Designer',
